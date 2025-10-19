@@ -699,7 +699,7 @@ def interpolate(time_series, target, max_timedelta=None):
                                      time_series.index.max(),
                                      freq=target)
 
-    if (time_series.index.tz is None) ^ (target_index.tz is None):
+    if (target_index.tz is None) ^ (time_series.index.tz is None):
         raise ValueError('Either time_series or target is time-zone aware but '
                          'the other is not. Both must be time-zone aware or '
                          'both must be time-zone naive.')
