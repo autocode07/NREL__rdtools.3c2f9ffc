@@ -659,7 +659,7 @@ def interpolate_series(time_series, target_index, max_timedelta=None):
 
 
 def interpolate(time_series, target, max_timedelta=None):
-    '''
+    """
     Returns an interpolation of time_series, excluding times associated with
     gaps in each column of time_series longer than max_timedelta; NaNs are
     returned within those gaps.
@@ -690,30 +690,31 @@ def interpolate(time_series, target, max_timedelta=None):
     however both `time_series` and `target` should be time zone aware or they
     should both be time zone naive.
 
-    '''
-
+    """
+    # Determine target index
     if isinstance(target, pd.DatetimeIndex):
         target_index = target
-    elif isinstance(target, (pd.tseries.offsets.DateOffset, str)):
-        target_index = pd.date_range(time_series.index.min(),
-                                     time_series.index.max(),
-                                     freq=target)
-
-    if (time_series.index.tz is None) ^ (target_index.tz is None):
-        raise ValueError('Either time_series or target is time-zone aware but '
-                         'the other is not. Both must be time-zone aware or '
-                         'both must be time-zone naive.')
-
-    if isinstance(time_series, pd.Series):
-        out = interpolate_series(time_series, target_index, max_timedelta)
-    elif isinstance(time_series, pd.DataFrame):
-        out_list = []
-        for col in time_series.columns:
-            ts = time_series[col]
-            series = interpolate_series(ts, target_index, max_timedelta)
-            out_list.append(series)
-        out = pd.concat(out_list, axis=1)
     else:
-        raise ValueError('time_series must be a Pandas Series or DataFrame')
-
-    return out
+        # target is a frequency string or DatetimeOffset
+        # Create a DatetimeIndex using the frequency
+        target_index = pd.date_range(start=time_series.index[0],
+                                   end=time_series.index[-1],
+                                   freq=target)
+    
+    # Handle Series case
+    if isinstance(time_series, pd.Series):
+        return interpolate_series(time_series, target_index, max_timedelta)
+    
+    # Handle DataFrame case
+    elif isinstance(time_series, pd.DataFrame):
+        result_df = pd.DataFrame(index=target_index)
+        
+        for column in time_series.columns:
+            result_df[column] = interpolate_series(time_series[column], 
+                                                 target_index, 
+                                                 max_timedelta)
+        
+        return result_df
+    
+    else:
+        raise ValueError("time_series must be a pandas Series or DataFrame")
