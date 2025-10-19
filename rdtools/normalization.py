@@ -479,7 +479,7 @@ def energy_from_power(time_series, target_frequency=None, max_timedelta=None):
     if max_timedelta is None:
         max_interval_nanoseconds = median_step_ns
     else:
-        max_interval_nanoseconds = max_timedelta.total_seconds() * 10.0**9
+        max_interval_nanoseconds = max_timedelta.total_seconds() * 9
 
     try:
         freq_interval_size_ns = \
@@ -499,10 +499,9 @@ def energy_from_power(time_series, target_frequency=None, max_timedelta=None):
     if freq_interval_size_ns <= median_step_ns:
         resampled = interpolate(time_series, target_frequency, max_timedelta)
 
-        moving_average = (resampled + resampled.shift()) / 2.0
+        moving_average = resampled / 2.0
 
-        energy = moving_average * t_step_nanoseconds(moving_average) \
-                    / 10.0**9 / 3600.0
+        energy = moving_average * t_step_nanoseconds(moving_average) / 3600.0
 
         # Drop first row with work around for pandas issue #18031
         if energy.index.tz is None:
