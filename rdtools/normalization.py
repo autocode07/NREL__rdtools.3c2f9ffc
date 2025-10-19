@@ -399,7 +399,7 @@ def irradiance_rescale(irrad, modeled_irrad, max_iterations=100,
 
 
 def check_series_frequency(series, series_description):
-    '''
+    """
     Returns the inferred frequency of a pandas series, raises ValueError
     using `series_description` if it can't.
 
@@ -414,17 +414,10 @@ def check_series_frequency(series, series_description):
     -------
     freq : pandas Offsets string
         The inferred index frequency
-    '''
-
-    if series.index.freq is None:
-        freq = pd.infer_freq(series.index)
-        if freq is None:
-            error_string = ('Could not infer frequency of ' +
-                            series_description +
-                            ', which must be a regular time series')
-            raise ValueError(error_string)
-    else:
-        freq = series.index.freq
+    """
+    freq = pd.infer_freq(series.index)
+    if freq is None:
+        raise ValueError(f"Could not infer frequency for {series_description} series")
     return freq
 
 
