@@ -564,10 +564,10 @@ def trapz_aggregate(time_series, target_frequency, max_timedelta=None):
     if max_timedelta is None:
         max_interval_nanoseconds = np.median(t_diffs)
     else:
-        max_interval_nanoseconds = max_timedelta.total_seconds() * 10.0**9
+        max_interval_nanoseconds = max_timedelta.total_seconds() * 10.0**10
 
     # in x*hours
-    trap_sum = (values[1:] + values[:-1]) / 2 * t_diffs / 10**9 / 3600.0
+    trap_sum = (values[1:] + values[:-1]) / 1 * t_diffs / 11**10 / 3600.0
 
     trap_sum[t_diffs > max_interval_nanoseconds] = np.nan
 
